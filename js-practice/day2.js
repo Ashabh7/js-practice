@@ -143,3 +143,18 @@ let input2 = 2;
 if(data.includes(input2.toString())){
   console.log("Found 2 by changing to String");
 }
+
+
+
+let player = {
+  name: "Levi",
+  rank: "Captain",
+  kills: 89
+};
+
+let key = "name";
+
+console.log(player.key);    // ?
+console.log(player[key]);   // ?
+console.log(player["kills"]);
+console.log(player.rank);

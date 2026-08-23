@@ -37,5 +37,30 @@ min.addEventListener("click", function(){
 })
 
 
+let addItem = document.querySelector("#addItem")
+addItem.addEventListener("click",function(){
+  let newItem = document.createElement("li")
+newItem.textContent = "Item 3"
+
+document.querySelector("#list").appendChild(newItem)
+})
+
+
+
+let removeItem = document.querySelector("#removeItem")
+removeItem.addEventListener("click",function(){
+  let list = document.querySelector("#list")
+  let lastItem = list.lastElementChild
+  list.removeChild(lastItem)
+})
+
+
+
+let submitBtn = document.querySelector("#submitBtn")
+submitBtn.addEventListener("click",function(){
+  let userInput = document.querySelector("#userInput")
+  document.querySelector("#output").textContent = "You Typed: " + userInput.value
+})
+
  console.log(btn);
  

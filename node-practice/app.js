@@ -1,61 +1,86 @@
 require('dotenv').config()
 const express = require('express')
+const mongoose = require('mongoose')
+const User = require('./models/user')
 
 const app = express()
 
+mongoose.connect(process.env.MONGO_URI)
+.then(() => console.log('MongoDB Connected'))
+.catch((err) => console.log('Connection Error: ', err))
+
 app.use(express.json())
 
-//This is Middleware.
-app.use((req,res,next)=>{
+// Middleware
+app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);
     next()
 })
 
-app.get('/',(req,res)=>{
+app.get('/', (req, res) => {
     res.send('Hello from Express!')
 })
-app.get('/about',(req,res)=>{
+
+app.get('/about', (req, res) => {
     res.send('The About Page')
 })
-app.get('/users',(req,res)=>{
-  const users = [
-    {id:1, name: "Ashabh"},
-    {id:2, name: "Eren"},
-    {id:3, name: "Gojo"}
-  ]
-  res.json(users)
-})
-app.get('/users/:id',(req,res)=>{
-    const id = req.params.id
-    res.json({message: `Getting user with id: ${id}`})
-    console.log(id);
-    
+
+// GET all users from MongoDB
+app.get('/users', async (req, res) => {
+    try {
+        const users = await User.find()
+        res.json(users)
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
 })
 
-
-//Creating Data
-app.post('/users',(req,res)=>{
-    const newUser = req.body
-    console.log(newUser);
-    res.json({message: 'User Created!',user: newUser})
+// GET user by ID
+app.get('/users/:id', async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id)
+        res.json(user)
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
 })
 
-
-//Updating a Data
-app.put('/users/:id',(req,res)=>{
-    const id = req.params.id
-    const updatedUser = req.body
-    res.json({message: `User ${id} Updated`,user: updatedUser})
+// POST - Create new user
+app.post('/users', async (req, res) => {
+    try {
+        const newUser = new User(req.body)
+        await newUser.save()
+        res.json({ message: 'User Created!', user: newUser })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
 })
 
+// PUT - Update user
+app.put('/users/:id', async (req, res) => {
+    try {
+        const updatedUser = await User.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true }
+        )
+        res.json({ message: 'User Updated!', user: updatedUser })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
 
-//Delete
-app.delete("/users/:id",(req,res)=>{
-    const id = req.params.id
-    res.json({message: `User ${id} Deleted`})
+// DELETE - Delete user
+app.delete('/users/:id', async (req, res) => {
+    try {
+        await User.findByIdAndDelete(req.params.id)
+        res.json({ message: `User Deleted!` })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
 })
 
 const PORT = process.env.PORT || 3000
-app.listen(PORT,()=>{
-    console.log(`Server Running on Port ${PORT}`);
+app.listen(PORT, () => {
+    console.log(`Server Running on Port ${PORT}`)
 })
